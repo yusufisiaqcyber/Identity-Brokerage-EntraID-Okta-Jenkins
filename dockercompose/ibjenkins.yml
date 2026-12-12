@@ -1,0 +1,37 @@
+services:
+  nginx:
+    image: nginx:1.27
+    container_name: ibnginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - jenkins
+    networks:
+      ib:
+        aliases:
+          - jenkins.ib
+
+
+  jenkins:
+    build:
+      context: ./jenkins
+      dockerfile: Dockerfile
+    container_name: ibjenkins
+    environment:
+      JENKINS_OPTS: "--httpPort=8080"
+    expose:
+      - "8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    networks:
+      - ib
+
+volumes:
+  jenkins_home:
+
+networks:
+  ib:
